@@ -33,3 +33,12 @@ resource "aws_ebs_volume" "idle_large" {
     Purpose = "cost-optimizer-test"
   }
 }
+
+resource "aws_eip" "idle_ip" {
+  domain = "vpc"
+
+  tags = {
+    Name    = "idle-ip"
+    Purpose = "cost-optimizer-test"
+  }
+}
