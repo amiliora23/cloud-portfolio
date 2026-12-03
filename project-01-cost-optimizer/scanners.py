@@ -5,6 +5,7 @@ import pricing
 
 @dataclass
 class Finding:
+    region: str
     resource_type: str
     resource_id: str
     name: str
@@ -17,7 +18,7 @@ def _tags_to_dict(tag_list):
     return {t["Key"]: t["Value"] for t in tag_list or []}
 
 
-def find_idle_volumes(ec2):
+def find_idle_volumes(ec2, region):
     findings = []
     paginator = ec2.get_paginator("describe_volumes")
     pages = paginator.paginate(
@@ -28,6 +29,7 @@ def find_idle_volumes(ec2):
             tags = _tags_to_dict(vol.get("Tags"))
             findings.append(
                 Finding(
+                    region=region,
                     resource_type="EBS volume",
                     resource_id=vol["VolumeId"],
                     name=tags.get("Name", "(no name)"),
@@ -41,7 +43,7 @@ def find_idle_volumes(ec2):
     return findings
 
 
-def find_idle_eips(ec2):
+def find_idle_eips(ec2, region):
     findings = []
     for addr in ec2.describe_addresses()["Addresses"]:
         if "AssociationId" in addr:
@@ -49,6 +51,7 @@ def find_idle_eips(ec2):
         tags = _tags_to_dict(addr.get("Tags"))
         findings.append(
             Finding(
+                region=region,
                 resource_type="Elastic IP",
                 resource_id=addr["AllocationId"],
                 name=tags.get("Name", "(no name)"),

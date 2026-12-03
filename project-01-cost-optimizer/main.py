@@ -3,23 +3,33 @@ import boto3
 import scanners
 
 PROFILE = "myaws"
-REGION = "us-east-2"
+HOME_REGION = "us-east-2"
+
+
+def get_regions(session):
+    ec2 = session.client("ec2", region_name=HOME_REGION)
+    response = ec2.describe_regions()
+    return sorted(r["RegionName"] for r in response["Regions"])
 
 
 def main():
-    session = boto3.Session(profile_name=PROFILE, region_name=REGION)
-    ec2 = session.client("ec2")
+    session = boto3.Session(profile_name=PROFILE)
+    regions = get_regions(session)
+    print(f"Scanning {len(regions)} regions...\n")
 
     findings = []
-    findings += scanners.find_idle_volumes(ec2)
-    findings += scanners.find_idle_eips(ec2)
+    for region in regions:
+        ec2 = session.client("ec2", region_name=region)
+        findings += scanners.find_idle_volumes(ec2, region)
+        findings += scanners.find_idle_eips(ec2, region)
     findings.sort(key=lambda f: f.monthly_cost, reverse=True)
 
-    print(f"Cost optimizer report for {REGION}\n")
+    print("Cost optimizer report\n")
     for f in findings:
         print(
-            f"{f.resource_type:<11} {f.resource_id:<24} {f.name:<20} "
-            f"{f.detail:<14} ${f.monthly_cost:>6.2f}/mo  {f.recommendation}"
+            f"{f.region:<10} {f.resource_type:<11} {f.resource_id:<24} "
+            f"{f.name:<20} {f.detail:<14} ${f.monthly_cost:>6.2f}/mo  "
+            f"{f.recommendation}"
         )
 
     total = sum(f.monthly_cost for f in findings)
