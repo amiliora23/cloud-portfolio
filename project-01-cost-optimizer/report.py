@@ -62,7 +62,8 @@ def write_html(findings, sources, regions, out_dir="reports"):
   table {{ border-collapse: collapse; width: 100%; margin-bottom: 2rem; }}
   th, td {{ text-align: left; padding: 0.5rem; border-bottom: 1px solid #eee; }}
   th {{ background: #f6f6f6; }}
-  .num {{ text-align: right; }}
+  td:first-child {{ white-space: nowrap; }}  
+.num {{ text-align: right; }}
   .note {{ color: #666; font-size: 0.9rem; }}
 </style>
 </head>
