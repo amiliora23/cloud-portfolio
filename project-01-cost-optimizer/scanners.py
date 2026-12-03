@@ -1,7 +1,5 @@
 from dataclasses import dataclass
 
-import pricing
-
 
 @dataclass
 class Finding:
@@ -18,7 +16,7 @@ def _tags_to_dict(tag_list):
     return {t["Key"]: t["Value"] for t in tag_list or []}
 
 
-def find_idle_volumes(ec2, region):
+def find_idle_volumes(ec2, region, prices):
     findings = []
     paginator = ec2.get_paginator("describe_volumes")
     pages = paginator.paginate(
@@ -34,8 +32,8 @@ def find_idle_volumes(ec2, region):
                     resource_id=vol["VolumeId"],
                     name=tags.get("Name", "(no name)"),
                     detail=f"{vol['Size']} GB {vol['VolumeType']}",
-                    monthly_cost=pricing.ebs_monthly_cost(
-                        vol["VolumeType"], vol["Size"]
+                    monthly_cost=prices.ebs_monthly_cost(
+                        region, vol["VolumeType"], vol["Size"]
                     ),
                     recommendation="Snapshot if needed, then delete",
                 )
@@ -43,7 +41,7 @@ def find_idle_volumes(ec2, region):
     return findings
 
 
-def find_idle_eips(ec2, region):
+def find_idle_eips(ec2, region, prices):
     findings = []
     for addr in ec2.describe_addresses()["Addresses"]:
         if "AssociationId" in addr:
@@ -56,7 +54,7 @@ def find_idle_eips(ec2, region):
                 resource_id=addr["AllocationId"],
                 name=tags.get("Name", "(no name)"),
                 detail=addr["PublicIp"],
-                monthly_cost=pricing.eip_monthly_cost(),
+                monthly_cost=prices.eip_monthly_cost(region),
                 recommendation="Release the address",
             )
         )

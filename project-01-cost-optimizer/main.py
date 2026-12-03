@@ -1,5 +1,6 @@
 import boto3
 
+import pricing
 import scanners
 
 PROFILE = "myaws"
@@ -14,14 +15,15 @@ def get_regions(session):
 
 def main():
     session = boto3.Session(profile_name=PROFILE)
+    prices = pricing.PriceBook(session)
     regions = get_regions(session)
     print(f"Scanning {len(regions)} regions...\n")
 
     findings = []
     for region in regions:
         ec2 = session.client("ec2", region_name=region)
-        findings += scanners.find_idle_volumes(ec2, region)
-        findings += scanners.find_idle_eips(ec2, region)
+        findings += scanners.find_idle_volumes(ec2, region, prices)
+        findings += scanners.find_idle_eips(ec2, region, prices)
     findings.sort(key=lambda f: f.monthly_cost, reverse=True)
 
     print("Cost optimizer report\n")
@@ -35,6 +37,10 @@ def main():
     total = sum(f.monthly_cost for f in findings)
     print(f"\n{len(findings)} findings")
     print(f"Estimated waste: ${total:.2f}/month, ${total * 12:.2f}/year")
+
+    print("\nPrice sources:")
+    for label, source in sorted(prices.sources.items()):
+        print(f"  {label}: {source}")
 
 
 if __name__ == "__main__":
