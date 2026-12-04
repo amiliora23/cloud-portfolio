@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Cost Report</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+  h1 { margin-bottom: 0.25rem; }
+  .meta { color: #666; margin-bottom: 2rem; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .card { flex: 1; min-width: 180px; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+  .card .big { font-size: 1.8rem; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+  th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #eee; }
+  th { background: #f6f6f6; }
+  td:first-child { white-space: nowrap; }  
+.num { text-align: right; }
+  .note { color: #666; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>Cloud Cost Report</h1>
+<div class="meta">Generated 2026-12-04 13:36 &middot; 2 regions scanned</div>
+
+<div class="cards">
+  <div class="card"><div class="big">5</div>idle resources found</div>
+  <div class="card"><div class="big">$71.30</div>estimated waste per month</div>
+  <div class="card"><div class="big">$855.60</div>estimated waste per year</div>
+</div>
+
+<h2>By resource type</h2>
+<table>
+<tr><th>Type</th><th class="num">Count</th><th class="num">Monthly cost</th></tr>
+<tr><td>EBS volume</td><td class="num">3</td><td class="num">$64.00</td></tr>
+<tr><td>Elastic IP</td><td class="num">2</td><td class="num">$7.30</td></tr>
+</table>
+
+<h2>Findings</h2>
+<table>
+<tr><th>Region</th><th>Type</th><th>ID</th><th>Name</th><th>Detail</th><th class="num">Monthly</th><th>Recommendation</th></tr>
+<tr><td>us-east-1</td><td>EBS volume</td><td>vol-0sample00000001</td><td>old-db-backup-disk</td><td>500 GB gp3</td><td class="num">$40.00</td><td>Snapshot if needed, then delete</td></tr>
+<tr><td>us-west-2</td><td>EBS volume</td><td>vol-0sample00000002</td><td>unused-build-cache</td><td>200 GB gp3</td><td class="num">$16.00</td><td>Snapshot if needed, then delete</td></tr>
+<tr><td>us-east-1</td><td>EBS volume</td><td>vol-0sample00000003</td><td>(no name)</td><td>100 GB gp3</td><td class="num">$8.00</td><td>Snapshot if needed, then delete</td></tr>
+<tr><td>us-east-1</td><td>Elastic IP</td><td>eipalloc-0sample00000004</td><td>old-demo-ip</td><td>203.0.113.10</td><td class="num">$3.65</td><td>Release the address</td></tr>
+<tr><td>us-west-2</td><td>Elastic IP</td><td>eipalloc-0sample00000005</td><td>(no name)</td><td>203.0.113.20</td><td class="num">$3.65</td><td>Release the address</td></tr>
+</table>
+
+<h2>Price sources</h2>
+<ul class="note">
+<li>SAMPLE DATA (invented for illustration, not a real account): n/a</li>
+</ul>
+<p class="note">Prices marked "estimate" are fallback values, not live AWS data.
+Savings are estimates based on on-demand list prices.</p>
+</body>
+</html>
