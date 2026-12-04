@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.terraform/
+*.tfstate
+*.tfstate.*
+reports/
+.pytest_cache/
+.pytest_cache/
+*.zip
